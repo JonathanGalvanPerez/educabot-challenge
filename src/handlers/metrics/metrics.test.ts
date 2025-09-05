@@ -72,5 +72,31 @@ describe('metricsHandler', () => {
         ]
       })
     })
+    it('should return metrics with wrong author', async () => {
+      mockReq.query = { author: 'Author 10' }
+
+      await handler.get(mockReq as Request, mockRes as Response<GetBooksMetricsByAuthorToOutput>)
+
+      expect(mockBooksProvider.getBooks).toHaveBeenCalled()
+      expect(mockRes.status).toHaveBeenCalledWith(200)
+      expect(jsonMock).toHaveBeenCalledWith({
+        mean_units_sold: 200,
+        cheapest_book: mockBooks[1],
+        books_written_by_author: []
+      })
+    })
+    it('should return cheapest book null and mean units 0 if book list is empty', async () => {
+      mockBooksProvider.getBooks = vi.fn().mockReturnValue([])
+
+      await handler.get(mockReq as Request, mockRes as Response<GetBooksMetricsByAuthorToOutput>)
+
+      expect(mockBooksProvider.getBooks).toHaveBeenCalled()
+      expect(mockRes.status).toHaveBeenCalledWith(200)
+      expect(jsonMock).toHaveBeenCalledWith({
+        mean_units_sold: 0,
+        cheapest_book: null,
+        books_written_by_author: []
+      })
+    })
   })
 })
